@@ -4,6 +4,39 @@ import { InfinityParser } from '@/app/parsers/InfinityParser';
 import { columnarToTable, getColumnsFromObjectArray, getValue } from '@/app/parsers/utils';
 import type { GrafanaTableRow, InfinityColumn, InfinityGraphQLQuery, InfinityJSONQuery } from '@/types';
 
+/**
+ * Converts a tags array (common in tracing formats) to an object.
+ * Input: [{key: "k1", value: "v1"}, {key: "k2", value: "v2"}]
+ * Output: {k1: "v1", k2: "v2"}
+ */
+function convertTagsArrayToObject(value: any): any {
+  if (!Array.isArray(value) || value.length === 0) {
+    return value;
+  }
+
+  // Check if this looks like a tags array (array of {key, value} objects)
+  const isTagsArray = value.every(
+    (item) =>
+      item &&
+      typeof item === 'object' &&
+      'key' in item &&
+      'value' in item &&
+      Object.keys(item).length === 2
+  );
+
+  if (!isTagsArray) {
+    return value;
+  }
+
+  // Convert array to object
+  const result: Record<string, any> = {};
+  value.forEach((item) => {
+    result[item.key] = item.value;
+  });
+
+  return result;
+}
+
 export class JSONParser extends InfinityParser<InfinityJSONQuery | InfinityGraphQLQuery> {
   constructor(JSONResponse: object, target: InfinityJSONQuery | InfinityGraphQLQuery, endTime?: Date) {
     super(target);
@@ -77,6 +110,10 @@ export class JSONParser extends InfinityParser<InfinityJSONQuery | InfinityGraph
         } else if (c.selector === '$$value') {
           value = JSON.stringify(r);
         }
+
+        // Convert tags arrays to objects for better trace visualization
+        value = convertTagsArrayToObject(value);
+
         value = getValue(value, c.type);
         if (['string', 'number', 'boolean'].includes(typeof value)) {
           row.push(value);

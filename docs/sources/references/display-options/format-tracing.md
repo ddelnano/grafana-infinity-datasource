@@ -36,6 +36,7 @@ You can visualize your data in the tracing format by configuring the following:
   - `duration` - number
   - `serviceName` - string
   - `operationName` - string
+  - `tags` - (optional) array of key-value objects or object
 
   For example, with the following CSV data:
 
@@ -54,4 +55,48 @@ The following UQL query produces a trace view:
 ```sql
 parse-csv
 | extend "startTime"=unixtime_seconds_todatetime("startTime")
+```
+
+## Using Tags
+
+The `tags` field is optional and can be used to provide additional metadata for trace spans. Tags can be provided in two formats:
+
+### Array Format (Common in OpenTelemetry/Jaeger)
+
+```json
+{
+  "spanID": "abc123",
+  "traceID": "xyz789",
+  "parentSpanID": "",
+  "startTime": 1609459200000,
+  "duration": 1000,
+  "serviceName": "api-service",
+  "operationName": "GET /users",
+  "tags": [
+    {"key": "http.method", "value": "GET"},
+    {"key": "http.status_code", "value": "200"},
+    {"key": "http.url", "value": "/users"}
+  ]
+}
+```
+
+When using the array format, the plugin automatically converts it to an object format for better visualization in Grafana.
+
+### Object Format
+
+```json
+{
+  "spanID": "abc123",
+  "traceID": "xyz789",
+  "parentSpanID": "",
+  "startTime": 1609459200000,
+  "duration": 1000,
+  "serviceName": "api-service",
+  "operationName": "GET /users",
+  "tags": {
+    "http.method": "GET",
+    "http.status_code": "200",
+    "http.url": "/users"
+  }
+}
 ```

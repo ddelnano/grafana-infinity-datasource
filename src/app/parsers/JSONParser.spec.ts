@@ -196,3 +196,60 @@ describe('JSONParser', () => {
     expect(JSONResults5.toTable()).toMatchSnapshot();
   });
 });
+
+// Test for trace data with tags in array format
+const JSONResultsTraceWithTags = new JSONParser(
+  [
+    {
+      spanID: 's1',
+      traceID: 't1',
+      parentSpanID: '',
+      startTime: 1609459200000,
+      duration: 1000,
+      serviceName: 'api-service',
+      operationName: 'GET /users',
+      tags: [
+        { key: 'http.method', value: 'GET' },
+        { key: 'http.status_code', value: '200' },
+        { key: 'http.url', value: '/users' },
+      ],
+    },
+    {
+      spanID: 's2',
+      traceID: 't1',
+      parentSpanID: 's1',
+      startTime: 1609459201000,
+      duration: 500,
+      serviceName: 'db-service',
+      operationName: 'SELECT users',
+      tags: [
+        { key: 'db.type', value: 'postgres' },
+        { key: 'db.statement', value: 'SELECT * FROM users' },
+      ],
+    },
+  ],
+  {
+    refId: '',
+    type: 'json',
+    source: 'inline',
+    data: '',
+    format: 'trace',
+    root_selector: '',
+    columns: [],
+  }
+);
+describe('JSONParser', () => {
+  it('Trace data with tags in array format', () => {
+    const table = JSONResultsTraceWithTags.toTable();
+    expect(table).toMatchSnapshot();
+    // Verify that tags are converted to object format
+    const tagsColumnIndex = table.columns.findIndex((col) => col.text === 'tags');
+    if (tagsColumnIndex !== -1) {
+      const firstRowTags = table.rows[0][tagsColumnIndex];
+      // Tags should be stringified as an object, not an array
+      expect(firstRowTags).toContain('"http.method"');
+      expect(firstRowTags).toContain('"http.status_code"');
+      expect(firstRowTags).not.toContain('[{');
+    }
+  });
+});

@@ -40,6 +40,76 @@ exports[`JSONParser Basic 1`] = `
 }
 `;
 
+exports[`JSONParser Trace data with tags in array format 1`] = `
+{
+  "columns": [
+    {
+      "selector": "spanID",
+      "text": "spanID",
+      "type": "string",
+    },
+    {
+      "selector": "traceID",
+      "text": "traceID",
+      "type": "string",
+    },
+    {
+      "selector": "parentSpanID",
+      "text": "parentSpanID",
+      "type": "string",
+    },
+    {
+      "selector": "startTime",
+      "text": "startTime",
+      "type": "number",
+    },
+    {
+      "selector": "duration",
+      "text": "duration",
+      "type": "number",
+    },
+    {
+      "selector": "serviceName",
+      "text": "serviceName",
+      "type": "string",
+    },
+    {
+      "selector": "operationName",
+      "text": "operationName",
+      "type": "string",
+    },
+    {
+      "selector": "tags",
+      "text": "tags",
+      "type": "string",
+    },
+  ],
+  "name": "",
+  "rows": [
+    [
+      "s1",
+      "t1",
+      "",
+      1609459200000,
+      1000,
+      "api-service",
+      "GET /users",
+      "{"http.method":"GET","http.status_code":"200","http.url":"/users"}",
+    ],
+    [
+      "s2",
+      "t1",
+      "s1",
+      1609459201000,
+      500,
+      "db-service",
+      "SELECT users",
+      "{"db.type":"postgres","db.statement":"SELECT * FROM users"}",
+    ],
+  ],
+}
+`;
+
 exports[`JSONParser With Columns & Root Selector 1`] = `
 {
   "columns": [
